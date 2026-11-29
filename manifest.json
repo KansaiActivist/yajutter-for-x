@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ヤジュッター for X",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "ヤジュッター(yajutter.yajuvideo.st)の見た目・挙動をXライクなタイムラインUIに変更します。ダークテーマ、カラム幅の調整、無限スクロール、トップへ戻るボタンなどを追加します。",
   "author": "Custom Extension",
   "icons": {

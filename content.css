@@ -1658,3 +1658,8 @@ html.yx-theme .yx-topbar :is(a, button, h1, h2, h3, h4, h5, h6, p, label):empty 
 html.yx-theme:not(.yx-ready) body {
   visibility: hidden !important;
 }
+
+#yx-post-progress.yx-done {
+  opacity: 0;
+  transition: width 0.2s ease, opacity 0.3s ease 0.25s !important;
+}

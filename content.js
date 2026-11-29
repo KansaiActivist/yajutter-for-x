@@ -331,15 +331,23 @@
     return;
   }
 
+  function resetProgressBar(bar) {
+    bar.style.transition = "none";
+    bar.classList.remove("yx-active", "yx-loading-active", "yx-done");
+    bar.style.width = "";
+    void bar.offsetWidth;
+    bar.style.transition = "";
+  }
+
   function showPostProgressBar() {
     let bar = document.getElementById("yx-post-progress");
     if (!bar) {
       bar = document.createElement("div");
       bar.id = "yx-post-progress";
-      document.body.appendChild(bar);
+      (document.body || document.documentElement).appendChild(bar);
     }
     bar.classList.remove("yx-active", "yx-done");
-    bar.style.width = "0%";
+    bar.style.width = "";
     void bar.offsetWidth;
     requestAnimationFrame(() => bar.classList.add("yx-active"));
     return bar;
@@ -350,9 +358,8 @@
     if (!bar) return;
     bar.classList.add("yx-done");
     setTimeout(() => {
-      bar.classList.remove("yx-active", "yx-done");
-      bar.style.width = "0%";
-    }, 350);
+      resetProgressBar(bar);
+    }, 600);
   }
 
   function showLoadingProgressBar() {
@@ -360,12 +367,14 @@
     if (!bar) {
       bar = document.createElement("div");
       bar.id = "yx-post-progress";
-      document.body.appendChild(bar);
+      (document.body || document.documentElement).appendChild(bar);
     }
     bar.classList.remove("yx-active", "yx-loading-active", "yx-done");
-    bar.style.width = "0%";
+    bar.style.width = "";
     void bar.offsetWidth;
-    requestAnimationFrame(() => bar.classList.add("yx-loading-active"));
+    requestAnimationFrame(() => {
+      if (!bar.classList.contains("yx-done")) bar.classList.add("yx-loading-active");
+    });
   }
 
   function finishLoadingProgressBar() {
@@ -375,10 +384,9 @@
     bar.classList.add("yx-done");
     setTimeout(() => {
       if (!bar.classList.contains("yx-active") && !bar.classList.contains("yx-loading-active")) {
-        bar.classList.remove("yx-done");
-        bar.style.width = "0%";
+        resetProgressBar(bar);
       }
-    }, 300);
+    }, 600);
   }
 
   function setupActivityProgress() {
@@ -968,6 +976,8 @@
         refreshTimeline();
         darkenTree(document.body);
         refreshLayout();
+        showLoadingProgressBar();
+        setTimeout(finishLoadingProgressBar, 700);
       } else if (!document.querySelector(".yx-topbar") || !document.querySelector(".yx-real-sidebar")) {
         scheduleLayoutRefresh();
       }
@@ -976,7 +986,6 @@
 
   function init() {
     document.documentElement.classList.add("yx-theme");
-    showLoadingProgressBar();
     refreshContent(document);
     refreshTimeline();
     refreshLayout();
@@ -984,7 +993,6 @@
     setupScrollTopButton();
     setupInfiniteScrollObserver();
     setupActivityProgress();
-    finishLoadingProgressBar();
 
     const pendingRoots = new Set();
     let flushScheduled = false;
@@ -1026,10 +1034,12 @@
       syncSidebarOffset();
     }, { passive: true });
     window.addEventListener("load", () => {
+      finishLoadingProgressBar();
       rescanDark();
       scheduleLayoutRefresh();
     }, { once: true });
     setTimeout(rescanDark, 1500);
+    if (document.readyState === "complete") finishLoadingProgressBar();
 
     watchRouteChanges();
   }
@@ -1040,6 +1050,7 @@
     setTimeout(() => root.classList.add("yx-ready"), 2000);
 
     const run = () => {
+      showLoadingProgressBar();
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
       } else {
